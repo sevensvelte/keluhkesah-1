@@ -33,3 +33,28 @@ model Comment {
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
   postId    String
 }
+
+// Rate limiting with sliding window algorithm
+model RateLimit {
+  id         String   @id @default(uuid())
+  identifier String   @unique
+  requests   Json     // Array of request timestamps for sliding window
+  windowEnd  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@index([windowEnd])
+}
+
+// Track violation count for exponential backoff
+model RateLimitViolation {
+  id            String   @id @default(uuid())
+  identifier    String   @unique
+  violationCount Int     @default(1)
+  lastReset     DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([identifier])
+}
